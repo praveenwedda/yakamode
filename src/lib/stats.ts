@@ -3,7 +3,8 @@
 // redundant aggregates (spec §4).
 // ════════════════════════════════════════════════════════════════════════
 
-import type { GameSession, GymClass, TurnRecord } from '../types';
+import type { AnySession, GameSession, GymClass, TurnRecord } from '../types';
+import { isLandMinesSession } from '../types';
 
 export interface VolumeStats {
   reps: number; // total reps across 'reps'-mode exercises
@@ -121,13 +122,15 @@ export interface MemberClassPoint {
 /** Every class a member has played, oldest → newest. */
 export function memberHistory(
   classes: GymClass[],
-  sessions: Record<string, GameSession>,
+  sessions: Record<string, AnySession>,
   memberId: string,
 ): MemberClassPoint[] {
   const points: MemberClassPoint[] = [];
   for (const cls of classes) {
     const session = sessions[cls.id];
-    if (!session || !session.turnOrder.includes(memberId)) continue;
+    // Land Mines is team-based with a different shape — skip it for member stats.
+    if (!session || isLandMinesSession(session)) continue;
+    if (!session.turnOrder.includes(memberId)) continue;
     // Only count classes that were actually played (have turns or finished).
     if (session.turns.length === 0 && cls.status !== 'finished') continue;
     const s = memberStatsForSession(session, memberId);

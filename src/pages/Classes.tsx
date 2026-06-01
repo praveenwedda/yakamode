@@ -11,6 +11,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { Badge } from '../components/ui/Badge';
 import { useStore } from '../lib/storeContext';
 import { emptyBoard } from '../lib/board';
+import { emptyLandMinesBoard } from '../lib/landmines';
 import type { GameType } from '../types';
 
 const STATUS_TONE = {
@@ -28,6 +29,12 @@ const GAMES: { id: GameType; name: string; desc: string; available: boolean }[] 
     desc: 'Land on a box, do the exercise. Snakes slide you down, ladders lift you up.',
     available: true,
   },
+  {
+    id: 'land_mines',
+    name: 'Land Mines',
+    desc: 'Teams pick hidden boxes for points — but some are landmines that blow up and cost points.',
+    available: true,
+  },
 ];
 
 export function Classes() {
@@ -38,7 +45,9 @@ export function Classes() {
   const sorted = [...data.classes].sort((a, b) => b.createdAt - a.createdAt);
 
   function handleCreate(input: { name: string; date: string; gameType: GameType }) {
-    const board = createBoard(emptyBoard());
+    const board = createBoard(
+      input.gameType === 'land_mines' ? emptyLandMinesBoard() : emptyBoard(),
+    );
     const cls = createClass({
       name: input.name,
       date: input.date,

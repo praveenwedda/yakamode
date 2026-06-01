@@ -4,11 +4,13 @@ import {
   ArrowLeft,
   LayoutGrid,
   Users,
+  UsersRound,
   Play,
   Trophy,
   Trash2,
   Pencil,
   Dumbbell,
+  Bomb,
   AlertTriangle,
 } from 'lucide-react';
 import { Card } from '../components/ui/Card';
@@ -39,11 +41,19 @@ export function ClassDetail() {
     );
   }
 
+  const isLandMines = cls.gameType === 'land_mines';
+  const gameName = isLandMines ? 'Land Mines' : 'Snakes & Ladders';
   const board = getBoard(cls.boardId);
   const exerciseCount = board
     ? ALL_BOXES.filter((n) => board.exercises[n]).length
     : 0;
-  const boardReady = !!board && (board.snakes.length > 0 || board.ladders.length > 0 || exerciseCount > 0);
+  const mineCount = board?.mines?.length ?? 0;
+  const boardReady =
+    !!board &&
+    (isLandMines
+      ? exerciseCount > 0 || mineCount > 0
+      : board.snakes.length > 0 || board.ladders.length > 0 || exerciseCount > 0);
+  const teams = cls.teams ?? [];
   const participants = cls.participantIds
     .map((id) => data.members.find((m) => m.id === id))
     .filter(Boolean);
@@ -76,7 +86,7 @@ export function ClassDetail() {
             </Badge>
           </div>
           <p className="text-text-muted mt-1.5">
-            {cls.date} · Snakes &amp; Ladders
+            {cls.date} · {gameName}
           </p>
         </div>
         <div className="flex gap-2">
@@ -102,15 +112,30 @@ export function ClassDetail() {
           </div>
           {boardReady ? (
             <div className="flex flex-wrap gap-2 mb-5">
-              <Badge tone="success">{board!.snakes.length} snakes</Badge>
-              <Badge tone="brand">{board!.ladders.length} ladders</Badge>
-              <Badge tone="neutral">
-                <Dumbbell size={12} /> {exerciseCount} exercises
-              </Badge>
+              {isLandMines ? (
+                <>
+                  <Badge tone="brand">
+                    <Dumbbell size={12} /> {exerciseCount} exercises
+                  </Badge>
+                  <Badge tone="danger">
+                    <Bomb size={12} /> {mineCount} mines
+                  </Badge>
+                </>
+              ) : (
+                <>
+                  <Badge tone="success">{board!.snakes.length} snakes</Badge>
+                  <Badge tone="brand">{board!.ladders.length} ladders</Badge>
+                  <Badge tone="neutral">
+                    <Dumbbell size={12} /> {exerciseCount} exercises
+                  </Badge>
+                </>
+              )}
             </div>
           ) : (
             <p className="text-text-muted text-sm mb-5">
-              No board configured yet. Add snakes, ladders, and exercises.
+              {isLandMines
+                ? 'No board configured yet. Add exercises and plant some landmines.'
+                : 'No board configured yet. Add snakes, ladders, and exercises.'}
             </p>
           )}
           <Link to={`/classes/${cls.id}/board`}>
@@ -120,29 +145,62 @@ export function ClassDetail() {
           </Link>
         </Card>
 
-        {/* Players */}
-        <Card>
-          <div className="flex items-center gap-3 mb-4">
-            <Users className="text-brand-light" size={22} />
-            <h3 className="text-2xl text-text-primary">Players</h3>
-          </div>
-          {participants.length > 0 ? (
-            <div className="flex flex-wrap gap-2 mb-5">
-              {participants.map(
-                (m) => m && <PlayerAvatar key={m.id} member={m} size={40} />,
-              )}
+        {/* Players / Teams */}
+        {isLandMines ? (
+          <Card>
+            <div className="flex items-center gap-3 mb-4">
+              <UsersRound className="text-brand-light" size={22} />
+              <h3 className="text-2xl text-text-primary">Teams</h3>
             </div>
-          ) : (
-            <p className="text-text-muted text-sm mb-5">
-              No players selected yet. Choose them during setup.
-            </p>
-          )}
-          <Link to={`/classes/${cls.id}/setup`}>
-            <Button variant="secondary" full>
-              {participants.length > 0 ? 'Edit setup' : 'Choose players & setup'}
-            </Button>
-          </Link>
-        </Card>
+            {teams.length > 0 ? (
+              <div className="flex flex-wrap gap-2 mb-5">
+                {teams.map((t) => (
+                  <span
+                    key={t.id}
+                    className="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm"
+                    style={{ background: `${t.color}22`, border: `1px solid ${t.color}66` }}
+                  >
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: t.color }} />
+                    <span className="text-text-primary">{t.name}</span>
+                    <span className="text-text-muted text-xs">· {t.memberIds.length}</span>
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="text-text-muted text-sm mb-5">
+                No teams yet. Split players into teams during setup.
+              </p>
+            )}
+            <Link to={`/classes/${cls.id}/setup`}>
+              <Button variant="secondary" full>
+                {teams.length > 0 ? 'Edit teams' : 'Set up teams'}
+              </Button>
+            </Link>
+          </Card>
+        ) : (
+          <Card>
+            <div className="flex items-center gap-3 mb-4">
+              <Users className="text-brand-light" size={22} />
+              <h3 className="text-2xl text-text-primary">Players</h3>
+            </div>
+            {participants.length > 0 ? (
+              <div className="flex flex-wrap gap-2 mb-5">
+                {participants.map(
+                  (m) => m && <PlayerAvatar key={m.id} member={m} size={40} />,
+                )}
+              </div>
+            ) : (
+              <p className="text-text-muted text-sm mb-5">
+                No players selected yet. Choose them during setup.
+              </p>
+            )}
+            <Link to={`/classes/${cls.id}/setup`}>
+              <Button variant="secondary" full>
+                {participants.length > 0 ? 'Edit setup' : 'Choose players & setup'}
+              </Button>
+            </Link>
+          </Card>
+        )}
       </div>
 
       {/* Primary action */}

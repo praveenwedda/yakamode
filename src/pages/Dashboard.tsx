@@ -13,6 +13,7 @@ import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { useStore } from '../lib/storeContext';
 import { classVolume } from '../lib/stats';
+import { isLandMinesSession } from '../types';
 
 export function Dashboard() {
   const { data } = useStore();
@@ -25,7 +26,7 @@ export function Dashboard() {
 
   const totalReps = finishedClasses.reduce((sum, c) => {
     const s = data.sessions[c.id];
-    return sum + (s ? classVolume(s).reps : 0);
+    return sum + (s && !isLandMinesSession(s) ? classVolume(s).reps : 0);
   }, 0);
 
   const stats = [

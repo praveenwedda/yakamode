@@ -25,6 +25,7 @@ import {
   sampleBoard,
   validateBoard,
 } from '../lib/board';
+import { LandMinesBuilder } from './landmines/LandMinesBuilder';
 import type { Exercise, ExerciseMode } from '../types';
 
 export function BoardBuilder() {
@@ -44,6 +45,8 @@ export function BoardBuilder() {
     () => (board ? validateBoard(board) : { ok: true, errors: [] }),
     [board],
   );
+
+  if (cls?.gameType === 'land_mines') return <LandMinesBuilder />;
 
   if (!cls || !board) {
     return (

@@ -17,6 +17,8 @@ import { PlayerAvatar } from '../components/PlayerAvatar';
 import { useStore } from '../lib/storeContext';
 import { allMemberStats, formatMs, formatVolume } from '../lib/stats';
 import type { MemberClassStats } from '../lib/stats';
+import { LandMinesResults } from './landmines/LandMinesResults';
+import { isLandMinesSession } from '../types';
 
 type SortKey = 'volume' | 'speed' | 'position';
 
@@ -24,7 +26,8 @@ export function Results() {
   const { classId } = useParams();
   const { data, getClass, getSession } = useStore();
   const cls = classId ? getClass(classId) : undefined;
-  const session = classId ? getSession(classId) : undefined;
+  const rawSession = classId ? getSession(classId) : undefined;
+  const session = isLandMinesSession(rawSession) ? undefined : rawSession;
   const [sort, setSort] = useState<SortKey>('position');
 
   const stats = useMemo(() => (session ? allMemberStats(session) : []), [session]);
@@ -49,6 +52,8 @@ export function Results() {
     }
     return arr;
   }, [stats, sort]);
+
+  if (cls?.gameType === 'land_mines') return <LandMinesResults />;
 
   if (!cls || !session) {
     return (

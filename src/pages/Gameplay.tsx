@@ -15,6 +15,8 @@ import { useStore } from '../lib/storeContext';
 import { resolveMove, rollDie } from '../lib/engine';
 import { playSound } from '../lib/sound';
 import { uid } from '../lib/ids';
+import { LandMinesGame } from './landmines/LandMinesGame';
+import { isLandMinesSession } from '../types';
 import type { GameSession, Member, TurnRecord } from '../types';
 
 type Phase = 'idle' | 'rolling' | 'moving' | 'transport' | 'exercise';
@@ -38,7 +40,9 @@ export function Gameplay() {
 
   const cls = classId ? getClass(classId) : undefined;
   const board = cls ? getBoard(cls.boardId) : undefined;
-  const session = classId ? getSession(classId) : undefined;
+  const rawSession = classId ? getSession(classId) : undefined;
+  // This component handles Snakes & Ladders; narrow away the Land Mines shape.
+  const session = isLandMinesSession(rawSession) ? undefined : rawSession;
 
   const members = useMemo(() => {
     const map = new Map(data.members.map((m) => [m.id, m]));
@@ -214,6 +218,8 @@ export function Gameplay() {
     playSound('complete', data.settings.soundEnabled);
     setTimers((cur) => cur.filter((t) => !isDone(t)));
   }, [nowTs, timers, recordTurn, data.settings.soundEnabled]);
+
+  if (cls?.gameType === 'land_mines') return <LandMinesGame />;
 
   if (!cls || !board || !session) {
     return (

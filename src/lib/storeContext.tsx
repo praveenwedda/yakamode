@@ -14,11 +14,11 @@ import { db, isFirebaseConfigured, SHARED_DOC } from './firebase';
 import { useAuth } from './authContext';
 import { uid } from './ids';
 import type {
+  AnySession,
   AppData,
   AppSettings,
   Board,
   Exercise,
-  GameSession,
   GymClass,
   Member,
 } from '../types';
@@ -48,8 +48,8 @@ interface StoreContextValue {
   getClass: (id: string) => GymClass | undefined;
 
   // Sessions
-  getSession: (classId: string) => GameSession | undefined;
-  saveSession: (session: GameSession) => void;
+  getSession: (classId: string) => AnySession | undefined;
+  saveSession: (session: AnySession) => void;
 
   // Settings
   updateSettings: (patch: Partial<AppSettings>) => void;

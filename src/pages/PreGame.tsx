@@ -20,6 +20,8 @@ import type { DiceHandle } from '../components/Dice';
 import { useStore } from '../lib/storeContext';
 import { rollDie } from '../lib/engine';
 import { playSound } from '../lib/sound';
+import { LandMinesSetup } from './landmines/LandMinesSetup';
+import { isLandMinesSession } from '../types';
 import type { GameSession, Member } from '../types';
 
 type Step = 'participants' | 'toss';
@@ -29,7 +31,9 @@ export function PreGame() {
   const navigate = useNavigate();
   const { data, getClass, updateClass, getSession, saveSession } = useStore();
   const cls = classId ? getClass(classId) : undefined;
-  const existing = classId ? getSession(classId) : undefined;
+  const existingRaw = classId ? getSession(classId) : undefined;
+  // This setup is for Snakes & Ladders; narrow away the Land Mines shape.
+  const existing = isLandMinesSession(existingRaw) ? undefined : existingRaw;
 
   const activeMembers = useMemo(
     () => data.members.filter((m) => !m.archived),
@@ -41,6 +45,8 @@ export function PreGame() {
     existing?.turnOrder ?? cls?.participantIds ?? [],
   );
   const [order, setOrder] = useState<string[]>(existing?.turnOrder ?? []);
+
+  if (cls?.gameType === 'land_mines') return <LandMinesSetup />;
 
   if (!cls) {
     return (
