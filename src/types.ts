@@ -91,8 +91,7 @@ export interface TurnRecord {
 
 export interface GameSession {
   classId: string;
-  turnOrder: string[]; // memberIds in play order
-  keyAssignments: Record<string, string>; // memberId -> keyboard key
+  turnOrder: string[]; // toss result — the order players roll in for round 1
   positions: Record<string, number>; // memberId -> current box
   winnerId: string | null;
   finishedRank: string[]; // memberIds in order they reached 100

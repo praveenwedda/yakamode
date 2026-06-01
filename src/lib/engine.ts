@@ -7,6 +7,9 @@
 //   · winRule 'exact'        → must land exactly on 100; overshoot = no move.
 //   · exerciseTrigger 'final_box' → exercise comes from the box after transport.
 // Both are configurable per board so the alternative rules still work.
+//
+// Staying put: on an overshoot no-move the player remains on their current box
+// and must redo that box's exercise (the box still "costs" its workout).
 // ════════════════════════════════════════════════════════════════════════
 
 import type { Board, Exercise } from '../types';
@@ -72,8 +75,14 @@ export function resolveMove(board: Board, fromBox: number, roll: number): MoveRe
     }
   }
 
-  const exerciseBox = exerciseTrigger === 'final_box' ? finalBox : landedBox;
-  const exercise = moved ? (board.exercises[exerciseBox] ?? null) : null;
+  // When the player stays put (no move), the exercise comes from their current
+  // box so they redo it; otherwise it's keyed off the configured trigger box.
+  const exerciseBox = moved
+    ? exerciseTrigger === 'final_box'
+      ? finalBox
+      : landedBox
+    : fromBox;
+  const exercise = board.exercises[exerciseBox] ?? null;
 
   const won =
     winRule === 'exact' ? finalBox === 100 : finalBox >= 100;

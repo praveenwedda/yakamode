@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  Keyboard,
   Users,
   Dices,
   Crown,
@@ -23,9 +22,7 @@ import { rollDie } from '../lib/engine';
 import { playSound } from '../lib/sound';
 import type { GameSession, Member } from '../types';
 
-type Step = 'participants' | 'keys' | 'toss';
-
-const KEY_CHOICES = 'QWERTYUIOPASDFGHJKLZXCVBNM1234567890'.split('');
+type Step = 'participants' | 'toss';
 
 export function PreGame() {
   const { classId } = useParams();
@@ -42,9 +39,6 @@ export function PreGame() {
   const [step, setStep] = useState<Step>('participants');
   const [selected, setSelected] = useState<string[]>(
     existing?.turnOrder ?? cls?.participantIds ?? [],
-  );
-  const [keys, setKeys] = useState<Record<string, string>>(
-    existing?.keyAssignments ?? {},
   );
   const [order, setOrder] = useState<string[]>(existing?.turnOrder ?? []);
 
@@ -73,7 +67,6 @@ export function PreGame() {
     const session: GameSession = {
       classId: cls!.id,
       turnOrder: finalOrder,
-      keyAssignments: keys,
       positions,
       winnerId: null,
       finishedRank: [],
@@ -107,11 +100,10 @@ export function PreGame() {
         {(
           [
             ['participants', 'Players', Users],
-            ['keys', 'Keys', Keyboard],
             ['toss', 'The toss', Dices],
           ] as const
         ).map(([s, label, Icon], i) => {
-          const idx = ['participants', 'keys', 'toss'].indexOf(step);
+          const idx = ['participants', 'toss'].indexOf(step);
           const active = step === s;
           const done = idx > i;
           return (
@@ -128,7 +120,7 @@ export function PreGame() {
                 {done ? <Check size={14} /> : <Icon size={14} />}
                 {label}
               </div>
-              {i < 2 && <div className="w-6 h-px bg-border" />}
+              {i < 1 && <div className="w-6 h-px bg-border" />}
             </div>
           );
         })}
@@ -139,16 +131,6 @@ export function PreGame() {
           members={activeMembers}
           selected={selected}
           onToggle={toggle}
-          onNext={() => setStep('keys')}
-        />
-      )}
-
-      {step === 'keys' && (
-        <KeyStep
-          members={selectedMembers}
-          keys={keys}
-          setKeys={setKeys}
-          onBack={() => setStep('participants')}
           onNext={() => setStep('toss')}
         />
       )}
@@ -159,7 +141,7 @@ export function PreGame() {
           order={order}
           setOrder={setOrder}
           soundEnabled={data.settings.soundEnabled}
-          onBack={() => setStep('keys')}
+          onBack={() => setStep('participants')}
           onStart={startGame}
         />
       )}
@@ -233,135 +215,14 @@ function ParticipantStep({
           disabled={selected.length < 2}
           onClick={onNext}
         >
-          {selected.length < 2 ? 'Pick at least 2 players' : 'Assign keys'}
+          {selected.length < 2 ? 'Pick at least 2 players' : 'Run the toss'}
         </Button>
       </div>
     </div>
   );
 }
 
-// ── Step 2: key assignment ───────────────────────────────────────────────────
-function KeyStep({
-  members,
-  keys,
-  setKeys,
-  onBack,
-  onNext,
-}: {
-  members: Member[];
-  keys: Record<string, string>;
-  setKeys: (k: Record<string, string>) => void;
-  onBack: () => void;
-  onNext: () => void;
-}) {
-  const [capturing, setCapturing] = useState<string | null>(null);
-  const capturingRef = useRef<string | null>(null);
-  capturingRef.current = capturing;
-
-  // Capture the next keypress for the active member, enforcing uniqueness.
-  function beginCapture(memberId: string) {
-    setCapturing(memberId);
-    const handler = (e: KeyboardEvent) => {
-      const id = capturingRef.current;
-      if (!id) return;
-      e.preventDefault();
-      if (e.key === 'Escape') {
-        setCapturing(null);
-        window.removeEventListener('keydown', handler);
-        return;
-      }
-      const key = e.key.length === 1 ? e.key.toUpperCase() : e.key;
-      // Reject if already used by someone else.
-      const takenBy = Object.entries(keys).find(([mid, k]) => k === key && mid !== id);
-      if (takenBy) return; // ignore, wait for a free key
-      setKeys({ ...keys, [id]: key });
-      setCapturing(null);
-      window.removeEventListener('keydown', handler);
-    };
-    window.addEventListener('keydown', handler);
-  }
-
-  const used = new Set(Object.values(keys));
-  const allAssigned = members.every((m) => keys[m.id]);
-
-  return (
-    <div>
-      <p className="text-text-muted mb-4">
-        Give each player a unique key — the one they'll press to mark an exercise
-        complete during play. Click "Assign" then press a key, or pick one below.
-      </p>
-      <div className="space-y-3 mb-6">
-        {members.map((m) => (
-          <Card key={m.id} className="flex items-center gap-4">
-            <PlayerAvatar member={m} size={44} />
-            <span className="flex-1 font-medium text-text-primary">{m.name}</span>
-            {keys[m.id] ? (
-              <kbd className="numeric text-2xl px-4 py-1.5 rounded-lg bg-brand/20 border border-brand/40 text-brand-light min-w-[3rem] text-center">
-                {keys[m.id]}
-              </kbd>
-            ) : (
-              <span className="text-text-muted text-sm">No key</span>
-            )}
-            <Button
-              variant={capturing === m.id ? 'success' : 'secondary'}
-              size="sm"
-              onClick={() => beginCapture(m.id)}
-            >
-              {capturing === m.id ? 'Press a key…' : keys[m.id] ? 'Reassign' : 'Assign'}
-            </Button>
-          </Card>
-        ))}
-      </div>
-
-      {/* Quick-pick grid */}
-      {capturing && (
-        <Card className="mb-6">
-          <p className="text-sm text-text-muted mb-3">
-            …or pick a key for{' '}
-            <strong className="text-text-primary">
-              {members.find((m) => m.id === capturing)?.name}
-            </strong>
-            :
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {KEY_CHOICES.map((k) => {
-              const taken = used.has(k) && keys[capturing] !== k;
-              return (
-                <button
-                  key={k}
-                  disabled={taken}
-                  onClick={() => {
-                    setKeys({ ...keys, [capturing]: k });
-                    setCapturing(null);
-                  }}
-                  className="numeric h-9 w-9 rounded-lg border border-border text-text-primary hover:border-brand-light/50 hover:bg-brand/10 disabled:opacity-25 disabled:cursor-not-allowed transition-colors"
-                >
-                  {k}
-                </button>
-              );
-            })}
-          </div>
-        </Card>
-      )}
-
-      <div className="flex justify-between">
-        <Button variant="ghost" onClick={onBack} icon={<ArrowLeft size={18} />}>
-          Back
-        </Button>
-        <Button
-          size="lg"
-          icon={<ArrowRight size={18} />}
-          disabled={!allAssigned}
-          onClick={onNext}
-        >
-          {allAssigned ? 'Run the toss' : 'Assign all keys first'}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-// ── Step 3: the toss (animated roll-off) ─────────────────────────────────────
+// ── Step 2: the toss (animated roll-off) ─────────────────────────────────────
 function TossStep({
   members,
   order,
@@ -438,7 +299,8 @@ function TossStep({
   return (
     <div>
       <p className="text-text-muted mb-6">
-        Everyone rolls — highest goes first. Ties re-roll automatically.
+        Everyone rolls — highest goes first. This sets the order for round one;
+        after that, players roll at their own pace. Ties re-roll automatically.
       </p>
 
       <div className="grid lg:grid-cols-[320px_1fr] gap-8 items-start">
