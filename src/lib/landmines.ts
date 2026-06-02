@@ -133,6 +133,7 @@ export interface TeamStats {
   exercisesDone: number;
   minesHit: number;
   boxesClaimed: number;
+  activeMs: number; // total time spent on completed exercises
 }
 
 export function teamStats(session: LandMinesSession, teamId: string): TeamStats {
@@ -140,14 +141,18 @@ export function teamStats(session: LandMinesSession, teamId: string): TeamStats 
   let exercisesDone = 0;
   let minesHit = 0;
   let boxesClaimed = 0;
+  let activeMs = 0;
   for (const claim of Object.values(session.claims)) {
     if (claim.teamId !== teamId) continue;
     boxesClaimed += 1;
     if (claim.completed) points += claim.points;
-    if (claim.kind === 'exercise' && claim.completed) exercisesDone += 1;
+    if (claim.kind === 'exercise' && claim.completed) {
+      exercisesDone += 1;
+      activeMs += Math.max(0, (claim.completedAt ?? claim.claimedAt) - claim.claimedAt);
+    }
     if (claim.kind === 'mine') minesHit += 1;
   }
-  return { teamId, points, exercisesDone, minesHit, boxesClaimed };
+  return { teamId, points, exercisesDone, minesHit, boxesClaimed, activeMs };
 }
 
 /** Teams ranked best → worst: most points, then most exercises completed. */

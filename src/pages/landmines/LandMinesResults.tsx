@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowLeft, Crown, Dumbbell, Bomb, Trophy, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, Crown, Dumbbell, Bomb, Trophy, LayoutGrid, Timer } from 'lucide-react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { PlayerAvatar } from '../../components/PlayerAvatar';
 import { useStore } from '../../lib/storeContext';
 import { landMinesLeaderboard } from '../../lib/landmines';
+import { formatMs } from '../../lib/stats';
 import { isLandMinesSession } from '../../types';
+import type { BoxClaim } from '../../types';
 
 export function LandMinesResults() {
   const { classId } = useParams();
@@ -79,6 +81,9 @@ export function LandMinesResults() {
         {ranked.map((st, i) => {
           const team = teamById.get(st.teamId);
           if (!team) return null;
+          const exClaims = Object.values(session.claims)
+            .filter((c) => c.teamId === st.teamId && c.kind === 'exercise' && c.completed)
+            .sort((a, b) => a.claimedAt - b.claimedAt);
           return (
             <motion.div
               key={st.teamId}
@@ -112,14 +117,17 @@ export function LandMinesResults() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 mb-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                   <Stat icon={Dumbbell} label="Exercises" value={String(st.exercisesDone)} />
+                  <Stat icon={Timer} label="Active time" value={formatMs(st.activeMs)} />
                   <Stat icon={Bomb} label="Mines hit" value={String(st.minesHit)} />
                   <Stat icon={LayoutGrid} label="Boxes" value={String(st.boxesClaimed)} />
                 </div>
 
+                <TeamExerciseBreakdown exercises={exClaims} />
+
                 {team.memberIds.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1.5 mt-4">
                     {team.memberIds.map((mid) => {
                       const m = member(mid);
                       return m ? (
@@ -147,6 +155,47 @@ export function LandMinesResults() {
           </Button>
         </Link>
       </div>
+    </div>
+  );
+}
+
+/** Per-team list of every completed exercise with the time spent on it. */
+function TeamExerciseBreakdown({ exercises }: { exercises: BoxClaim[] }) {
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 text-text-muted text-xs mb-2">
+        <Dumbbell size={13} /> Exercises done ({exercises.length})
+      </div>
+      {exercises.length === 0 ? (
+        <p className="text-xs text-text-muted">No exercises completed.</p>
+      ) : (
+        <ul className="space-y-1 max-h-44 overflow-auto pr-1">
+          {exercises.map((c) => {
+            const ms = Math.max(0, (c.completedAt ?? c.claimedAt) - c.claimedAt);
+            return (
+              <li
+                key={c.box}
+                className="flex items-center justify-between gap-2 text-sm bg-base/40 rounded-lg px-3 py-1.5"
+              >
+                <span className="text-text-primary truncate">
+                  {c.exercise!.name}
+                  <span className="text-text-muted">
+                    {' '}
+                    ·{' '}
+                    {c.exercise!.mode === 'reps'
+                      ? `${c.exercise!.amount} reps`
+                      : `${c.exercise!.amount}s`}
+                  </span>
+                </span>
+                <span className="flex items-center gap-2 shrink-0">
+                  <span className="numeric text-warning">+{c.points}</span>
+                  <span className="numeric text-brand-light">{formatMs(ms)}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
   );
 }

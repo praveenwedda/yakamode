@@ -19,6 +19,7 @@ import { allMemberStats, formatMs, formatVolume } from '../lib/stats';
 import type { MemberClassStats } from '../lib/stats';
 import { LandMinesResults } from './landmines/LandMinesResults';
 import { isLandMinesSession } from '../types';
+import type { TurnRecord } from '../types';
 
 type SortKey = 'volume' | 'speed' | 'position';
 
@@ -120,6 +121,9 @@ export function Results() {
         {sorted.map((s, i) => {
           const m = member(s.memberId);
           if (!m) return null;
+          const exercises = session.turns.filter(
+            (t) => t.memberId === s.memberId && t.exercise && t.exerciseCompletedAt != null,
+          );
           return (
             <motion.div
               key={s.memberId}
@@ -127,7 +131,7 @@ export function Results() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
             >
-              <ScoreCard rank={i + 1} member={m} stats={s} />
+              <ScoreCard rank={i + 1} member={m} stats={s} exercises={exercises} />
             </motion.div>
           );
         })}
@@ -140,10 +144,12 @@ function ScoreCard({
   rank,
   member,
   stats,
+  exercises,
 }: {
   rank: number;
   member: { name: string; displayColor: string; avatarInitials?: string };
   stats: MemberClassStats;
+  exercises: TurnRecord[];
 }) {
   const rows = [
     {
@@ -204,6 +210,43 @@ function ScoreCard({
           </div>
         ))}
       </div>
+
+      <ExerciseBreakdown exercises={exercises} />
     </Card>
+  );
+}
+
+/** Per-player list of every completed exercise with the time spent on it. */
+function ExerciseBreakdown({ exercises }: { exercises: TurnRecord[] }) {
+  return (
+    <div className="mt-4">
+      <div className="flex items-center gap-1.5 text-text-muted text-xs mb-2">
+        <Dumbbell size={13} /> Exercises done ({exercises.length})
+      </div>
+      {exercises.length === 0 ? (
+        <p className="text-xs text-text-muted">No exercises completed.</p>
+      ) : (
+        <ul className="space-y-1 max-h-44 overflow-auto pr-1">
+          {exercises.map((t, i) => (
+            <li
+              key={i}
+              className="flex items-center justify-between gap-2 text-sm bg-base/40 rounded-lg px-3 py-1.5"
+            >
+              <span className="text-text-primary truncate">
+                {t.exercise!.name}
+                <span className="text-text-muted">
+                  {' '}
+                  ·{' '}
+                  {t.exercise!.mode === 'reps'
+                    ? `${t.exercise!.amount} reps`
+                    : `${t.exercise!.amount}s`}
+                </span>
+              </span>
+              <span className="numeric text-brand-light shrink-0">{formatMs(t.durationMs)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
