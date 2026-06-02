@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Crown, Flag, Dumbbell, Timer, ChevronRight, Check, Trophy } from 'lucide-react';
+import { Crown, Flag, Dumbbell, Timer, ChevronRight, Trophy } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { PlayerAvatar, initialsOf } from '../components/PlayerAvatar';
@@ -19,7 +19,7 @@ import { LandMinesGame } from './landmines/LandMinesGame';
 import { isLandMinesSession } from '../types';
 import type { GameSession, Member, TurnRecord } from '../types';
 
-type Phase = 'idle' | 'rolling' | 'moving' | 'transport' | 'exercise';
+type Phase = 'idle' | 'rolling' | 'moving' | 'transport';
 
 /** A duration exercise running non-blocking in the corner while others play. */
 interface BgTimer {
@@ -62,14 +62,6 @@ export function Gameplay() {
     () => session?.positions ?? {},
   );
   const [lastRoll, setLastRoll] = useState<number | null>(null);
-  const [activeExercise, setActiveExercise] = useState<{
-    memberId: string;
-    name: string;
-    mode: 'reps' | 'duration';
-    amount: number;
-    startedAt: number;
-  } | null>(null);
-  const [elapsedMs, setElapsedMs] = useState(0);
   // Duration exercises run as non-blocking corner countdowns so other players
   // can keep taking their turns. `nowTs` is a shared clock driving them.
   const [timers, setTimers] = useState<BgTimer[]>([]);
@@ -81,26 +73,11 @@ export function Gameplay() {
   );
   const [endModal, setEndModal] = useState(false);
 
-  // Hold the in-progress turn record between the move and the exercise being done.
-  const pendingTurnRef = useRef<TurnRecord | null>(null);
-
   // Resync the rendered token positions when (re)opening a class.
   useEffect(() => {
     if (session) setDisplayPos(session.positions);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [classId]);
-
-  // ── Exercise count-up timer ───────────────────────────────────────────────
-  useEffect(() => {
-    if (phase !== 'exercise' || !activeExercise) return;
-    let raf = 0;
-    const tick = () => {
-      setElapsedMs(Date.now() - activeExercise.startedAt);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [phase, activeExercise]);
 
   // ── Turn bookkeeping (self-paced) ─────────────────────────────────────────
   const turnsByMember = useMemo(() => {
@@ -170,34 +147,44 @@ export function Gameplay() {
     [data.settings.soundEnabled, saveSession],
   );
 
-  // Record a foreground turn (reps / no-exercise) and hand the screen back.
-  const finishForeground = useCallback(
+  // Record a turn and hand the screen straight back to the picker.
+  const finishToPicker = useCallback(
     (turn: TurnRecord) => {
       recordTurn(turn);
-      pendingTurnRef.current = null;
-      setActiveExercise(null);
       setSelectedId(null);
       setPhase('idle');
     },
     [recordTurn],
   );
 
-  // ── Complete a reps exercise (the player tapped "Done") ───────────────────
-  const completeExercise = useCallback(() => {
-    const ex = activeExercise;
-    const pending = pendingTurnRef.current;
-    if (!ex || !pending) return;
-    const completedAt = Date.now();
-    playSound('complete', data.settings.soundEnabled);
-    finishForeground({
-      ...pending,
-      exerciseStartedAt: ex.startedAt,
-      exerciseCompletedAt: completedAt,
-      durationMs: completedAt - ex.startedAt,
-    });
-    setBanner('💚 Complete!');
-    setTimeout(() => setBanner(null), 1100);
-  }, [activeExercise, data.settings.soundEnabled, finishForeground]);
+  /** Close out a player's still-open reps exercise. The time taken is the gap
+   *  from when they landed on it until now (their next roll / class end). */
+  const finalizePending = useCallback(
+    (memberId: string, at: number) => {
+      const s = sessionRef.current;
+      if (!s) return;
+      let idx = -1;
+      for (let i = s.turns.length - 1; i >= 0; i--) {
+        if (s.turns[i].memberId === memberId) {
+          idx = i;
+          break;
+        }
+      }
+      if (idx < 0) return;
+      const t = s.turns[idx];
+      if (!t.exercise || t.exerciseCompletedAt != null) return;
+      const turns = s.turns.slice();
+      turns[idx] = {
+        ...t,
+        exerciseCompletedAt: at,
+        durationMs: Math.max(0, at - (t.exerciseStartedAt ?? at)),
+      };
+      const next: GameSession = { ...s, turns };
+      saveSession(next);
+      sessionRef.current = next;
+    },
+    [saveSession],
+  );
 
   // ── Drive corner countdowns + auto-complete them when time's up ───────────
   useEffect(() => {
@@ -216,8 +203,13 @@ export function Gameplay() {
       recordTurn({ ...t.turn, exerciseCompletedAt: completedAt, durationMs: t.amount * 1000 });
     }
     playSound('complete', data.settings.soundEnabled);
+    // Cheer the player(s) whose timer just finished and invite the next roll.
+    const last = finished[finished.length - 1];
+    const name = data.members.find((m) => m.id === last.memberId)?.name ?? 'Player';
+    setBanner(`🎉 ${name} good job! Let's roll the dice again`);
+    setTimeout(() => setBanner(null), 2800);
     setTimers((cur) => cur.filter((t) => !isDone(t)));
-  }, [nowTs, timers, recordTurn, data.settings.soundEnabled]);
+  }, [nowTs, timers, recordTurn, data.settings.soundEnabled, data.members]);
 
   if (cls?.gameType === 'land_mines') return <LandMinesGame />;
 
@@ -237,9 +229,11 @@ export function Gameplay() {
   // ── The roll → move → transport → exercise sequence ───────────────────────
   async function takeTurn() {
     if (phase !== 'idle' || !activeMember) return;
-    const s = sessionRef.current!;
     const memberId = activeMember.id;
-    const fromBox = s.positions[memberId] ?? 1;
+    // Rolling again marks the previous reps exercise done — the elapsed time
+    // since they landed on it is the time taken.
+    finalizePending(memberId, Date.now());
+    const fromBox = sessionRef.current!.positions[memberId] ?? 1;
     const value = rollDie();
     setLastRoll(value);
 
@@ -294,8 +288,8 @@ export function Gameplay() {
       };
 
       if (exercise.mode === 'duration') {
-        // Non-blocking: announce it, drop a corner countdown, and free the
-        // screen so other players can keep rolling. It auto-completes on zero.
+        // Duration: a clock runs in the background (corner countdown). The screen
+        // is freed so others can roll; it auto-completes with a cheer on zero.
         setBanner(`⏱️ ${activeMember.name}: ${exercise.name} — ${exercise.amount}s, go!`);
         setTimeout(() => setBanner(null), 1800);
         setTimers((cur) => [
@@ -307,17 +301,17 @@ export function Gameplay() {
         return;
       }
 
-      // Reps: the player counts them out at the screen, then taps Done.
-      pendingTurnRef.current = pending;
-      setElapsedMs(0);
-      setActiveExercise({ memberId, ...exercise, startedAt });
-      setPhase('exercise');
+      // Reps: no timer. Record the exercise as pending and hand the screen back —
+      // its duration is measured when this player rolls again.
+      setBanner(`💪 ${activeMember.name}: ${exercise.name} · ${exercise.amount} reps`);
+      setTimeout(() => setBanner(null), 2200);
+      finishToPicker(pending);
       return;
     }
 
     // No exercise on this box — record and hand back to the picker.
     await wait(400);
-    finishForeground({
+    finishToPicker({
       ...turnBase,
       exercise: null,
       exerciseStartedAt: null,
@@ -327,14 +321,25 @@ export function Gameplay() {
   }
 
   function endClass() {
-    // Finalise any in-flight countdowns so their volume counts toward results.
     const endedAt = Date.now();
+    // Finalise any in-flight duration countdowns so their volume counts.
     for (const t of timers) {
       const completedAt = Math.min(endedAt, t.startedAt + t.amount * 1000);
       recordTurn({ ...t.turn, exerciseCompletedAt: completedAt, durationMs: completedAt - t.startedAt });
     }
     setTimers([]);
-    saveSession({ ...sessionRef.current!, endedAt });
+    // Close out any still-open reps exercises (time taken = up to now).
+    const s = sessionRef.current!;
+    const turns = s.turns.map((t) =>
+      t.exercise && t.exerciseCompletedAt == null
+        ? {
+            ...t,
+            exerciseCompletedAt: endedAt,
+            durationMs: Math.max(0, endedAt - (t.exerciseStartedAt ?? endedAt)),
+          }
+        : t,
+    );
+    saveSession({ ...s, turns, endedAt });
     updateClass(cls!.id, { status: 'finished' });
     navigate(`/classes/${cls!.id}/results`);
   }
@@ -366,8 +371,17 @@ export function Gameplay() {
   }
 
   const recentTurns = [...session.turns].slice(-8).reverse();
-  const timerColor =
-    elapsedMs > 45000 ? 'var(--danger)' : elapsedMs > 20000 ? 'var(--warning)' : 'var(--text-primary)';
+
+  // A player's still-open reps exercise (shown in the picker so they remember it).
+  const pendingExercise: Record<string, string> = {};
+  for (const m of members) {
+    for (let i = session.turns.length - 1; i >= 0; i--) {
+      const t = session.turns[i];
+      if (t.memberId !== m.id) continue;
+      if (t.exercise && t.exerciseCompletedAt == null) pendingExercise[m.id] = t.exercise.name;
+      break;
+    }
+  }
 
   // Centre banner contents.
   let headline: ReactNode;
@@ -466,8 +480,10 @@ export function Gameplay() {
                     {rank >= 0 ? `Finished #${rank + 1}` : `Box ${displayPos[m.id] ?? 1}`}
                   </div>
                 </div>
-                {isActive && phase === 'exercise' && (
-                  <span className="text-xs text-brand-light">working…</span>
+                {busyRemaining[m.id] != null && (
+                  <span className="numeric text-xs text-brand-light flex items-center gap-1">
+                    <Timer size={11} /> {busyRemaining[m.id]}s
+                  </span>
                 )}
               </div>
             );
@@ -512,6 +528,7 @@ export function Gameplay() {
               isFinished={isFinished}
               canSelect={canSelect}
               busyRemaining={busyRemaining}
+              pendingExercise={pendingExercise}
               inRound1={inRound1}
               onPick={(id) => {
                 setSelectedId(id);
@@ -524,31 +541,25 @@ export function Gameplay() {
                 <PlayerAvatar member={activeMember!} size={32} />
                 <span className="font-medium">{activeMember!.name}</span>
               </div>
+              {pendingExercise[activeMember!.id] && (
+                <p className="text-xs text-text-muted text-center -mt-2">
+                  Done your <span className="text-brand-light">{pendingExercise[activeMember!.id]}</span>?
+                  Roll for your next move.
+                </p>
+              )}
               <div className="grid place-items-center min-h-[150px]">
                 <Dice ref={diceRef} size={130} initialValue={lastRoll ?? 1} />
               </div>
-              {phase === 'exercise' ? (
-                <ExercisePanel
-                  member={activeMember}
-                  exercise={activeExercise}
-                  elapsedMs={elapsedMs}
-                  timerColor={timerColor}
-                  onComplete={completeExercise}
-                />
-              ) : (
-                <>
-                  <Button size="xl" full disabled={phase !== 'idle'} onClick={takeTurn}>
-                    {phase === 'idle' ? 'Roll' : '…'}
-                  </Button>
-                  {phase === 'idle' && (
-                    <button
-                      onClick={() => setSelectedId(null)}
-                      className="text-xs text-text-muted hover:text-text-primary transition-colors"
-                    >
-                      Not you? Switch player
-                    </button>
-                  )}
-                </>
+              <Button size="xl" full disabled={phase !== 'idle'} onClick={takeTurn}>
+                {phase === 'idle' ? 'Roll' : '…'}
+              </Button>
+              {phase === 'idle' && (
+                <button
+                  onClick={() => setSelectedId(null)}
+                  className="text-xs text-text-muted hover:text-text-primary transition-colors"
+                >
+                  Not you? Switch player
+                </button>
               )}
             </div>
           )}
@@ -615,6 +626,7 @@ function PlayerPicker({
   isFinished,
   canSelect,
   busyRemaining,
+  pendingExercise,
   inRound1,
   onPick,
 }: {
@@ -623,6 +635,7 @@ function PlayerPicker({
   isFinished: (id: string) => boolean;
   canSelect: (id: string) => boolean;
   busyRemaining: Record<string, number>;
+  pendingExercise: Record<string, string>;
   inRound1: boolean;
   onPick: (id: string) => void;
 }) {
@@ -640,6 +653,7 @@ function PlayerPicker({
           const selectable = canSelect(m.id);
           const secsLeft = busyRemaining[m.id];
           const busy = secsLeft != null;
+          const pending = pendingExercise[m.id];
           return (
             <button
               key={m.id}
@@ -654,8 +668,14 @@ function PlayerPicker({
               <PlayerAvatar member={m} size={40} />
               <div className="min-w-0 flex-1">
                 <div className="font-medium text-text-primary truncate">{m.name}</div>
-                <div className="text-xs text-text-muted">
-                  {finished ? 'Finished' : busy ? 'Exercising…' : `Box ${displayPos[m.id] ?? 1}`}
+                <div className="text-xs text-text-muted truncate">
+                  {finished
+                    ? 'Finished'
+                    : busy
+                      ? 'Exercising…'
+                      : pending
+                        ? `Do: ${pending}`
+                        : `Box ${displayPos[m.id] ?? 1}`}
                 </div>
               </div>
               {finished ? (
@@ -725,46 +745,3 @@ function CountdownChip({
   );
 }
 
-function ExercisePanel({
-  member,
-  exercise,
-  elapsedMs,
-  timerColor,
-  onComplete,
-}: {
-  member?: Member;
-  exercise: { name: string; mode: 'reps' | 'duration'; amount: number } | null;
-  elapsedMs: number;
-  timerColor: string;
-  onComplete: () => void;
-}) {
-  if (!exercise || !member) return null;
-  const secs = (elapsedMs / 1000).toFixed(1);
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="w-full rounded-xl border border-brand/40 bg-gradient-to-b from-brand/15 to-transparent p-4 text-center"
-    >
-      <div className="flex items-center justify-center gap-2 text-brand-light mb-1">
-        <Dumbbell size={18} />
-        <span className="font-display font-bold text-2xl uppercase text-text-primary">
-          {exercise.name}
-        </span>
-      </div>
-      <div className="numeric text-xl text-brand-light mb-3">
-        {exercise.mode === 'reps' ? `${exercise.amount} reps` : `${exercise.amount} seconds`}
-      </div>
-      <div
-        className="numeric font-bold tabular-nums mb-3 flex items-center justify-center gap-2"
-        style={{ color: timerColor, fontSize: 44, lineHeight: 1 }}
-      >
-        <Timer size={28} />
-        {secs}s
-      </div>
-      <Button size="lg" full icon={<Check size={18} />} onClick={onComplete}>
-        Done — next player
-      </Button>
-    </motion.div>
-  );
-}
