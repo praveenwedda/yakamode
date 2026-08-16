@@ -1,4 +1,4 @@
-# Claude Code Build Prompt — "Anytime Fitness – Canberra City" Snakes & Ladders Gym App
+# Claude Code Build Prompt — "REVO Fitness" Snakes & Ladders Gym App
 
 > **How to use this:** Paste everything below the line into Claude Code as your opening message. Work through it milestone by milestone, run `npm run build` after each milestone, and commit. When something is genuinely your call as the product owner, the prompt flags it as a **DECISION** with a default already chosen — answer those when asked, or let the defaults stand.
 
@@ -6,16 +6,16 @@
 
 ## 1. Role and goal
 
-You are a senior frontend engineer and product designer. Build a polished, production-grade single-page web app for **Anytime Fitness – Canberra City**, a professional gym franchise location in the Australian capital. The app gamifies group workouts: members play a physical **Snakes & Ladders** game where landing on a square triggers a real exercise, and the app tracks who worked out how much, how fast, and how they improve over time across sessions.
+You are a senior frontend engineer and product designer. Build a polished, production-grade single-page web app for **REVO Fitness**, a professional gym franchise location in the Australian capital. The app gamifies group workouts: members play a physical **Snakes & Ladders** game where landing on a square triggers a real exercise, and the app tracks who worked out how much, how fast, and how they improve over time across sessions.
 
 The whole thing is a **static site deployed to GitHub Pages** — no backend server. Build accordingly.
 
 The trainer ("the admin") is the only person who operates the app. Members are the players; they don't log in, they just play.
 
-**Brand:** Anytime Fitness is a globally recognised gym franchise with a signature vibrant **purple** identity and a **bold-but-welcoming, community-focused** personality. The Canberra City location is professional and premium. The aesthetic is clean, modern, and energetic — confident without being aggressive. Think premium sports app meets neighbourhood gym, not a rough underground arena.
+**Brand:** REVO Fitness is a globally recognised gym franchise with a signature vibrant **purple** identity and a **bold-but-welcoming, community-focused** personality. The All locations location is professional and premium. The aesthetic is clean, modern, and energetic — confident without being aggressive. Think premium sports app meets neighbourhood gym, not a rough underground arena.
 
-**Logo note — important:** The Anytime Fitness logo (the "running man in a circle" and wordmark) is trademarked. **Do not attempt to recreate or closely imitate the official logo.** Instead:
-- Build the app header with a **text-based wordmark** reading "ANYTIME FITNESS" (display font, purple) + "— Canberra City" (smaller, muted subtitle). Leave a clearly documented `<div id="brand-logo">` slot in the header where the user can drop in an official logo SVG/PNG later with one line of code.
+**Logo note — important:** The REVO Fitness logo (the "running man in a circle" and wordmark) is trademarked. **Do not attempt to recreate or closely imitate the official logo.** Instead:
+- Build the app header with a **text-based wordmark** reading "REVO FITNESS" (display font, purple) + "— All locations" (smaller, muted subtitle). Leave a clearly documented `<div id="brand-logo">` slot in the header where the user can drop in an official logo SVG/PNG later with one line of code.
 - Instruct the user in the README to add the official logo themselves once they have it.
 
 **Above all else: the UI and in-game graphics must be excellent.** The snakes, the ladders, the board, and the dice are the soul of this app. Flat or generic is a failure. Read §5 carefully and execute it with precision.
@@ -81,7 +81,7 @@ Build a single typed data-access module (e.g. `src/lib/store.ts`) that reads/wri
 
 ## 5. Design direction — execute this with precision
 
-Commit to a **clean, premium dark gym aesthetic** grounded in the Anytime Fitness purple brand. This is polished, confident, and community-energising — not gritty or aggressive. Think: a premium sports app shown on a gym's big screen. Every pixel should feel intentional.
+Commit to a **clean, premium dark gym aesthetic** grounded in the REVO Fitness purple brand. This is polished, confident, and community-energising — not gritty or aggressive. Think: a premium sports app shown on a gym's big screen. Every pixel should feel intentional.
 
 **Avoid** generic AI aesthetics: no purple-on-white gradients, no flat default cards, no system fonts, no undifferentiated layouts.
 
@@ -93,7 +93,7 @@ Commit to a **clean, premium dark gym aesthetic** grounded in the Anytime Fitnes
 --bg-surface-2:   #1E1E38   /* modals, dropdowns */
 --border:         rgba(255, 255, 255, 0.08)
 
---brand-purple:   #7B2D8B   /* Anytime Fitness signature purple — primary brand colour */
+--brand-purple:   #7B2D8B   /* REVO Fitness signature purple — primary brand colour */
 --brand-purple-l: #A054C4   /* lighter purple for hover, secondary accents */
 --brand-purple-d: #5A1F68   /* darker purple for pressed states, decorative depth */
 --purple-glow:    rgba(123, 45, 139, 0.35)  /* for glows, halos, active highlights */
@@ -128,7 +128,7 @@ Six vivid, distinct colours — one per member, each with a visible glow ring us
 
 Import all three in `index.html`:
 
-- **Display / headlines / brand wordmark / board cell numbers:** `Barlow Condensed` — weight 800 (ExtraBold). Bold, athletic, contemporary. Replaces generic heavy fonts. Used for the "ANYTIME FITNESS" wordmark, section headers, win banners, and the board's numbered cells.
+- **Display / headlines / brand wordmark / board cell numbers:** `Barlow Condensed` — weight 800 (ExtraBold). Bold, athletic, contemporary. Replaces generic heavy fonts. Used for the "REVO FITNESS" wordmark, section headers, win banners, and the board's numbered cells.
 - **Scoreboard / timers / dice context / stats numbers:** `Rajdhani` — weight 600 or 700. Tall, slightly futuristic, reads superbly as a numeric display. Use this exclusively for the exercise timer, the dice result, and all large numerical outputs.
 - **Body / UI / cards / form labels:** `Outfit` — weight 400/500. Clean, modern, friendly. Matches AF's welcoming community gym identity.
 
@@ -219,7 +219,7 @@ A visual editor with a **live preview of the actual rendered board** (reusing th
 
 Turn-based, following the toss order, looping until the admin ends the class. Implement as a clear state machine:
 
-`IDLE` (banner: "💜 {Player}'s turn — ROLL") → `ROLLING` (die tumbles, lands on 1–6) → `MOVING` (token hops cell-by-cell with a small arc to the target box) → `TRANSPORT` (if landed box is a snake head or ladder bottom: token slides down the snake / climbs the ladder, animated along the actual graphic) → `EXERCISE` (if the relevant box has an exercise: display it large with an **Anytime Fitness–styled card**, start a **count-up timer** in `Rajdhani` font, wait for this player's assigned key) → `COMPLETE` (on correct key: stop timer, record `TurnRecord`, brief `--success`-coloured celebration) → next player → `IDLE`.
+`IDLE` (banner: "💜 {Player}'s turn — ROLL") → `ROLLING` (die tumbles, lands on 1–6) → `MOVING` (token hops cell-by-cell with a small arc to the target box) → `TRANSPORT` (if landed box is a snake head or ladder bottom: token slides down the snake / climbs the ladder, animated along the actual graphic) → `EXERCISE` (if the relevant box has an exercise: display it large with an **REVO Fitness–styled card**, start a **count-up timer** in `Rajdhani` font, wait for this player's assigned key) → `COMPLETE` (on correct key: stop timer, record `TurnRecord`, brief `--success`-coloured celebration) → next player → `IDLE`.
 
 **Rules:**
 - Dice 1–6, fair random.
@@ -227,7 +227,7 @@ Turn-based, following the toss order, looping until the admin ends the class. Im
 - **Exercise timing — DECISION (default chosen):** the exercise is the one on the box **where the dice initially lands** (before any snake/ladder transport). The snake/ladder then relocates the token without triggering a second exercise. If that landing box has no exercise, the turn has no exercise. *Confirm this, or flip it to "use the final box after transport."*
 - **Completion key:** global `keydown` listener. During a player's `EXERCISE` window, **only that player's assigned key** stops their timer and completes the turn. All other keys are ignored. `preventDefault` on all assigned keys during play.
 - **Win condition — DECISION (default chosen):** **reaching or passing 100 wins** (overshoot still counts; token caps at 100). First to 100 gets a winner badge — purple crown icon, a brief confetti burst in brand purple and white, optional fanfare. *Confirm this, or switch to classic "must land exactly on 100, overshoot = no move."*
-- **Everyone continues:** winning does not end the game. All players keep rolling and completing exercises. Track `finishedRank` as players reach 100. Admin can **"End Class"** anytime; also offer to end when all players have finished.
+- **Everyone continues:** winning does not end the game. All players keep rolling and completing exercises. Track `finishedRank` as players reach 100. Admin can **"End Class"** REVO; also offer to end when all players have finished.
 - **Live gameplay UI:** large die, active player banner, current exercise + count-up timer (transitions to `--warning` amber as it grows), live leaderboard rail (board positions, who's won), each player's assigned key shown on their avatar chip.
 
 ### 6.8 End-of-class stats
@@ -253,7 +253,7 @@ Per-member profile screen showing progress **across all classes they have played
 
 ## 7. Polish and details
 
-1. **App shell:** branded header with "ANYTIME FITNESS" (Barlow Condensed 800, `--brand-purple`) + "— Canberra City" subtitle. The `<div id="brand-logo">` placeholder slot is clearly commented for the official logo asset. Clean nav (Dashboard, Classes, Members, Settings). Dashboard landing page with quick actions and recent activity.
+1. **App shell:** branded header with "REVO FITNESS" (Barlow Condensed 800, `--brand-purple`) + "— All locations" subtitle. The `<div id="brand-logo">` placeholder slot is clearly commented for the official logo asset. Clean nav (Dashboard, Classes, Members, Settings). Dashboard landing page with quick actions and recent activity.
 2. **Empty states:** every list (no members, no classes, no exercises) gets a designed empty state with a clear CTA. Never a blank screen.
 3. **Responsiveness:** great on desktop/laptop and tablet; gameplay screen optimised for a large gym display. Mobile at least usable for setup.
 4. **Accessibility basics:** WCAG AA contrast ratios (especially purple on dark backgrounds — test carefully), visible focus states, keyboard navigability, `prefers-reduced-motion` respect.
@@ -288,7 +288,7 @@ Build incrementally. **After every milestone, run `npm run build` to confirm it 
 - A class can be set up (participants chosen, unique keys assigned, toss run), played end-to-end (rolling, moving, snake/ladder transport, per-box exercises with timers, key-press completion), with the winner at 100 while everyone continues.
 - End-of-class stats show each player's workout volume and timings; member profiles show cross-class improvement with charts.
 - The app builds cleanly and is **live on GitHub Pages** with refresh-safe routing.
-- The three signature visuals — **snakes, ladders, dice** — look polished and distinctly on-brand with the Anytime Fitness purple identity.
+- The three signature visuals — **snakes, ladders, dice** — look polished and distinctly on-brand with the REVO Fitness purple identity.
 
 ---
 
@@ -297,4 +297,4 @@ Build incrementally. **After every milestone, run `npm run build` to confirm it 
 - When a **DECISION** point or the **repo name** comes up, ask concisely. Otherwise proceed with the defaults — don't stall.
 - Prefer clean, typed, well-organised code with small components; keep the data layer isolated so a Firebase swap is feasible later.
 - Be honest in code comments and the README about the security/storage limitations.
-- Quality of the UI and game graphics is the top priority. The Anytime Fitness brand is specific — stay on-palette, stay on-typography, make it look genuinely professional.
+- Quality of the UI and game graphics is the top priority. The REVO Fitness brand is specific — stay on-palette, stay on-typography, make it look genuinely professional.

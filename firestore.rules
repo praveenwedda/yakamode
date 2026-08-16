@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // ════════════════════════════════════════════════════════════════════════
-// Firestore security rules for Anytime Fitness – Canberra City.
+// Firestore security rules for REVO Fitness.
 //
 // Data model: ONE shared gym dataset at  /app/shared  (decision: shared data).
 // Access:     only the approved trainer emails listed below.

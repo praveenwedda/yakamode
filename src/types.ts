@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// Domain types for Anytime Fitness – Canberra City.
+// Domain types for REVO Fitness.
 // These describe the entire persisted data model (see src/lib/store.ts).
 // ════════════════════════════════════════════════════════════════════════
 

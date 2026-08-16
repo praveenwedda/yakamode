@@ -82,7 +82,7 @@ export function saveData(data: AppData): void {
 export function exportData(data: AppData = loadData()): { filename: string; json: string } {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   return {
-    filename: `anytime-fitness-canberra-backup-${stamp}.json`,
+    filename: `REVO-fitness-backup-${stamp}.json`,
     json: JSON.stringify(data, null, 2),
   };
 }
@@ -95,7 +95,7 @@ export function parseImport(jsonText: string): AppData {
   }
   // Minimal shape check before we trust it.
   if (!('members' in parsed) || !('classes' in parsed)) {
-    throw new Error('This does not look like an Anytime Fitness backup file.');
+    throw new Error('This does not look like an REVO Fitness backup file.');
   }
   return migrate(parsed);
 }

@@ -333,10 +333,10 @@ export function Gameplay() {
     const turns = s.turns.map((t) =>
       t.exercise && t.exerciseCompletedAt == null
         ? {
-            ...t,
-            exerciseCompletedAt: endedAt,
-            durationMs: Math.max(0, endedAt - (t.exerciseStartedAt ?? endedAt)),
-          }
+          ...t,
+          exerciseCompletedAt: endedAt,
+          durationMs: Math.max(0, endedAt - (t.exerciseStartedAt ?? endedAt)),
+        }
         : t,
     );
     saveSession({ ...s, turns, endedAt });
@@ -445,7 +445,7 @@ export function Gameplay() {
       {/* Top bar */}
       <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border bg-base/80 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <span className="af-wordmark text-brand-light text-lg">ANYTIME FITNESS</span>
+          <span className="af-wordmark text-brand-light text-lg">REVO FITNESS</span>
           <span className="text-text-muted text-sm hidden sm:inline">· {cls.name}</span>
         </div>
         <Button variant="danger" icon={<Flag size={16} />} onClick={() => setEndModal(true)}>
@@ -464,11 +464,10 @@ export function Gameplay() {
             return (
               <div
                 key={m.id}
-                className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${
-                  isActive
-                    ? 'bg-brand/20 border-brand-light/50 shadow-glow'
-                    : 'bg-surface border-border'
-                }`}
+                className={`flex items-center gap-3 p-3 rounded-xl border transition-colors ${isActive
+                  ? 'bg-brand/20 border-brand-light/50 shadow-glow'
+                  : 'bg-surface border-border'
+                  }`}
               >
                 <PlayerAvatar member={m} size={40} glow={isActive} />
                 <div className="min-w-0 flex-1">
@@ -659,11 +658,10 @@ function PlayerPicker({
               key={m.id}
               disabled={!selectable}
               onClick={() => onPick(m.id)}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
-                selectable
-                  ? 'bg-surface border-border hover:border-brand-light/50 hover:bg-brand/10'
-                  : 'bg-surface/40 border-border opacity-50 cursor-not-allowed'
-              }`}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${selectable
+                ? 'bg-surface border-border hover:border-brand-light/50 hover:bg-brand/10'
+                : 'bg-surface/40 border-border opacity-50 cursor-not-allowed'
+                }`}
             >
               <PlayerAvatar member={m} size={40} />
               <div className="min-w-0 flex-1">

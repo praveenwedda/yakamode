@@ -289,7 +289,7 @@ export function LandMinesGame() {
       {/* Top bar */}
       <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border bg-base/80 backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <span className="af-wordmark text-brand-light text-lg">ANYTIME FITNESS</span>
+          <span className="af-wordmark text-brand-light text-lg">REVO FITNESS</span>
           <span className="text-text-muted text-sm hidden sm:inline">
             · {cls.name} · Land Mines
           </span>
@@ -309,9 +309,8 @@ export function LandMinesGame() {
             return (
               <div
                 key={team.id}
-                className={`p-3 rounded-xl border transition-colors ${
-                  isActive ? 'bg-brand/20 border-brand-light/50 shadow-glow' : 'bg-surface border-border'
-                }`}
+                className={`p-3 rounded-xl border transition-colors ${isActive ? 'bg-brand/20 border-brand-light/50 shadow-glow' : 'bg-surface border-border'
+                  }`}
                 style={isActive ? undefined : { borderColor: `${team.color}55` }}
               >
                 <div className="flex items-center gap-2">
@@ -508,11 +507,10 @@ function TeamPicker({
               key={t.id}
               disabled={!selectable}
               onClick={() => onPick(t.id)}
-              className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${
-                selectable
-                  ? 'bg-surface hover:border-brand-light/50 hover:bg-brand/10'
-                  : 'bg-surface/40 opacity-50 cursor-not-allowed'
-              }`}
+              className={`w-full flex items-center gap-3 p-3 rounded-xl border text-left transition-colors ${selectable
+                ? 'bg-surface hover:border-brand-light/50 hover:bg-brand/10'
+                : 'bg-surface/40 opacity-50 cursor-not-allowed'
+                }`}
               style={{ borderColor: `${t.color}55` }}
             >
               <span className="h-9 w-9 rounded-full grid place-items-center shrink-0 text-sm font-bold text-white" style={{ background: t.color }}>

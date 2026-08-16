@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="border-t border-border py-5 text-center text-xs text-text-muted">
-        Anytime Fitness – Canberra City · Snakes &amp; Ladders workout game ·
+        REVO Fitness · Snakes &amp; Ladders workout game ·
         Data stored locally on this device
       </footer>
     </div>

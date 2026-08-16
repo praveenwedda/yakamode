@@ -1,9 +1,9 @@
 {
-  "name": "anytime-fitness-canberra",
+  "name": "REVO-fitness",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Anytime Fitness – Canberra City | Snakes & Ladders gym workout game",
+  "description": "REVO Fitness | Snakes & Ladders gym workout game",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

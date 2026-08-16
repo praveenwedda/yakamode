@@ -1,9 +1,9 @@
 import { cn } from '../lib/cn';
 
 /**
- * Text-based brand wordmark for Anytime Fitness – Canberra City.
+ * Text-based brand wordmark for REVO Fitness.
  *
- * IMPORTANT: The official Anytime Fitness logo (the "running man in a circle"
+ * IMPORTANT: The official REVO Fitness logo (the "running man in a circle"
  * + wordmark) is trademarked and is deliberately NOT recreated here. To drop in
  * the real logo later, place your SVG/PNG inside the #brand-logo slot rendered
  * below — see README "Adding the official logo".
@@ -19,7 +19,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
       >
         {/* Placeholder mark: a stylised "AF" monogram (NOT the official logo). */}
         <span className="af-wordmark text-brand-light text-xl leading-none">
-          AF
+          R
         </span>
       </div>
       {/* ▲▲▲ End official-logo slot ▲▲▲ */}
@@ -32,11 +32,11 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
           )}
           style={{ color: 'var(--brand-purple-l)' }}
         >
-          ANYTIME FITNESS
+          REVO FITNESS
         </div>
         {!compact && (
           <div className="text-text-muted text-xs tracking-wide mt-0.5">
-            — Canberra City
+            — All locations
           </div>
         )}
       </div>

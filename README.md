@@ -1,4 +1,4 @@
-# Anytime Fitness – Canberra City · Snakes & Ladders Workout Game
+# REVO Fitness · Snakes & Ladders Workout Game
 
 A polished, single-page web app that gamifies group workouts. Members play a
 physical **Snakes & Ladders** game; landing on a square triggers a real
@@ -48,9 +48,9 @@ refreshes work on GitHub Pages without 404s (URLs look like `/#/classes`).
 
 ---
 
-## Adding the official Anytime Fitness logo
+## Adding the official REVO Fitness logo
 
-The official Anytime Fitness logo (the "running man in a circle" + wordmark) is
+The official REVO Fitness logo (the "running man in a circle" + wordmark) is
 **trademarked and is deliberately not recreated** in this app. The header uses a
 text wordmark plus a placeholder "AF" monogram.
 
@@ -63,7 +63,7 @@ To drop in the real logo once you have the rights/asset:
    ```tsx
    import logoUrl from '../assets/logo.svg';
    // ...inside #brand-logo:
-   <img src={logoUrl} alt="Anytime Fitness" className="h-10 w-10" />
+   <img src={logoUrl} alt="REVO Fitness" className="h-10 w-10" />
    ```
    Importing through Vite keeps the path base-aware for GitHub Pages.
 
