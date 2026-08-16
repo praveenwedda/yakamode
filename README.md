@@ -33,15 +33,18 @@ First run asks you to set an **admin password** (see security note below).
 
 This repo ships a GitHub Actions workflow that builds and publishes the site.
 
-1. Push this repository to GitHub under the name **`yakamode`**.
-   - The Vite `base` is set to `/yakamode/` in `vite.config.ts`. **If your repo
-     name differs, change the single `REPO_NAME` line at the top of
-     `vite.config.ts`** — otherwise assets 404 on Pages.
+1. Push this repository to GitHub under the name **`revo`**.
+   - The Vite `base` is set to `/revo/` in `vite.config.ts`. **If you rename the
+     repo, change the single `REPO_NAME` line at the top of `vite.config.ts` to
+     match** — otherwise every asset 404s and the page renders blank.
 2. In GitHub: **Settings → Pages → Source: "GitHub Actions"**.
+   - Leaving this on "Deploy from a branch" makes GitHub run its own Jekyll job
+     *alongside* this workflow; the two race for the same deployment and the
+     loser's output is discarded, so the site intermittently serves raw source.
 3. Push to `main` (or run the workflow manually from the Actions tab). The
    `.github/workflows/deploy.yml` workflow builds and deploys automatically.
 4. Your site goes live at:
-   **`https://<your-username>.github.io/yakamode/`**
+   **`https://<your-username>.github.io/revo/`**
 
 **Refresh-safe routing:** the app uses `HashRouter`, so deep links and page
 refreshes work on GitHub Pages without 404s (URLs look like `/#/classes`).

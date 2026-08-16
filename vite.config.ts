@@ -8,7 +8,7 @@ import react from '@vitejs/plugin-react';
 //
 //   👉 To change the repo name, edit the single line below.
 //
-const REPO_NAME = 'yakamode';
+const REPO_NAME = 'revo';
 // ───────────────────────────────────────────────────────────────────────────
 
 export default defineConfig({
