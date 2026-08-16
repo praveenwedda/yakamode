@@ -3,10 +3,9 @@ import { cn } from '../lib/cn';
 /**
  * Text-based brand wordmark for REVO Fitness.
  *
- * IMPORTANT: The official REVO Fitness logo (the "running man in a circle"
- * + wordmark) is trademarked and is deliberately NOT recreated here. To drop in
- * the real logo later, place your SVG/PNG inside the #brand-logo slot rendered
- * below — see README "Adding the official logo".
+ * IMPORTANT: The official REVO Fitness logo is trademarked and is deliberately
+ * NOT recreated here. To drop in the real logo later, place your SVG/PNG inside
+ * the #brand-logo slot rendered below — see README "Adding the official logo".
  */
 export function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
@@ -17,7 +16,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
         className="grid place-items-center h-10 w-10 rounded-xl bg-brand/20 border border-brand-light/30 shadow-glow shrink-0"
         aria-hidden
       >
-        {/* Placeholder mark: a stylised "AF" monogram (NOT the official logo). */}
+        {/* Placeholder mark: a stylised "R" monogram (NOT the official logo). */}
         <span className="af-wordmark text-brand-light text-xl leading-none">
           R
         </span>

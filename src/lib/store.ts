@@ -95,7 +95,7 @@ export function parseImport(jsonText: string): AppData {
   }
   // Minimal shape check before we trust it.
   if (!('members' in parsed) || !('classes' in parsed)) {
-    throw new Error('This does not look like an REVO Fitness backup file.');
+    throw new Error('This does not look like a REVO Fitness backup file.');
   }
   return migrate(parsed);
 }

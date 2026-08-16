@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 
-/** A lightweight brand-purple + white confetti burst (CSS only). */
+/** A lightweight REVO-red + white confetti burst (CSS only). */
 export function Confetti({ count = 80 }: { count?: number }) {
   const pieces = useMemo(
     () =>
       Array.from({ length: count }).map((_, i) => {
-        const colors = ['#7B2D8B', '#A054C4', '#F4F2FF', '#E040FB', '#FFD700'];
+        const colors = ['#DD2B32', '#EA5A5F', '#FFF5F4', '#FF7043', '#FFD700'];
         return {
           id: i,
           left: Math.random() * 100,
