@@ -41,7 +41,7 @@ export function Settings() {
     a.href = url;
     a.download = filename;
     a.click();
-    URL.REVOkeObjectURL(url);
+    URL.revokeObjectURL(url);
   }
 
   function handleFilePicked(e: React.ChangeEvent<HTMLInputElement>) {
@@ -77,8 +77,8 @@ export function Settings() {
       <Card className="mb-6 flex flex-wrap items-center gap-4">
         <div
           className={`grid place-items-center h-12 w-12 rounded-xl border shrink-0 ${backend === 'firebase'
-              ? 'bg-success/15 border-success/30 text-success'
-              : 'bg-warning/15 border-warning/30 text-warning'
+            ? 'bg-success/15 border-success/30 text-success'
+            : 'bg-warning/15 border-warning/30 text-warning'
             }`}
         >
           {backend === 'firebase' ? <Cloud size={24} /> : <CloudOff size={24} />}
